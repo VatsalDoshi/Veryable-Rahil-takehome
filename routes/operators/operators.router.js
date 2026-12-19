@@ -1,38 +1,16 @@
 const express = require('express');
-const { getLastInsertId } = require('../../db');
+const { route } = require('../http');
 const { getOperator, createOperator } = require('./operators.service');
 
 const operatorsRouter = express.Router();
 
-operatorsRouter
-    .get( 
-        '/:operatorId'
-        , async ( req, res ) => {
-            const operatorId = req.params.operatorId;
-            const operator = await getOperator( operatorId );
+operatorsRouter.get('/:operatorId', route(async (req, res) => {
+  res.json(await getOperator(req.params.operatorId));
+}));
 
-            return res
-                .status( 200 )
-                .json( operator )
-        }
-    )
-    .post( 
-        '/'
-        , async ( req, res ) => {
-            await createOperator( {
-                firstName: req.body.firstName
-                , lastName: req.body.lastName
-            } );
+operatorsRouter.post('/', route(async (req, res) => {
+  const id = await createOperator(req.body);
+  res.status(201).json(await getOperator(id));
+}));
 
-            const operatorId = await getLastInsertId();
-            const createdOperator = await getOperator( operatorId );
-
-            return res
-                .status( 201 )
-                .json( createdOperator )
-        }
-    );
-
-module.exports = {
-    operatorsRouter
-}
+module.exports = { operatorsRouter };

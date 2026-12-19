@@ -1,20 +1,35 @@
-const express = require('express' );
-const { seed } = require('./db');
+const express = require('express');
+const { once } = require('node:events');
+const { open, seed, close } = require('./db');
 const { operatorsRouter } = require('./routes');
+const { errors } = require('./routes/http');
 
 const app = express();
-const PORT = 3000;
+app.get('/', (req, res) => res.send('Hello World!'));
+app.use(express.json());
+app.use('/operators', operatorsRouter);
+app.use(errors);
 
-app.get('/', (req, res) => {
-  res.send('Hello World!')
+async function start() {
+  await open();
+  await seed();
+  const server = app.listen(Number(process.env.PORT ?? 3000));
+  await once(server, 'listening');
+  console.log('App listening at http://localhost:' + server.address().port);
+
+  function stop() {
+    server.close(() => close().catch(fail));
+  }
+  process.once('SIGTERM', stop);
+  process.once('SIGINT', stop);
+}
+
+function fail(error) {
+  console.error(error.message);
+  process.exitCode = 1;
+}
+
+start().catch(async error => {
+  fail(error);
+  await close().catch(fail);
 });
-
-app.use( express.json() )
-app.use( '/operators', operatorsRouter );
-
-app.listen( PORT, () => {
-
-  console.log(`App listening at http://localhost:${PORT}`);
-  seed();
-
-} );

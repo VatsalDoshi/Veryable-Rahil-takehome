@@ -1,4 +1,4 @@
-const { query } = require("../../db/query")
+const { query, insert } = require("../../db/query")
 
 const getOperator = async ( operatorId ) => {
     const text = `
@@ -19,7 +19,7 @@ const createOperator = async ( { firstName, lastName } ) => {
         ( "firstName", "lastName" )
         VALUES ( $1, $2 )
     `;
-    await query( text, [ firstName, lastName ] );
+    return insert( text, [ firstName, lastName ] );
 };
 
 module.exports = {
