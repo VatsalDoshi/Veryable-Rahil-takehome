@@ -35,7 +35,7 @@ test('exact schedule across businesses, operators, time, ties and restart', asyn
   assert.deepEqual(await schedule(other.id), [{ ...packing, opTitle: 'Loading' }]);
   assert.deepEqual(await schedule(empty.id), []);
   await schedule(999, 404);
-  for (const id of ['12abc', '-1', '0', '1.5', '9007199254740992']) await schedule(id, 400);
+  for (const id of ['%ZZ', '12abc', '-1', '0', '1.5', '9007199254740992']) await schedule(id, 400);
   await restart();
   assert.deepEqual(await schedule(job.operatorId), expected);
 });

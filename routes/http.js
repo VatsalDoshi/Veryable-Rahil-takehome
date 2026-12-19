@@ -14,6 +14,9 @@ function errors(error, req, res, next) {
   if (error instanceof RequestError) {
     return res.status(error.status).json({ error: error.message });
   }
+  if (error instanceof URIError && error.status === 400) {
+    return res.status(400).json({ error: 'Malformed URL encoding' });
+  }
   if (error.type === 'entity.parse.failed') {
     return res.status(400).json({ error: 'Malformed JSON' });
   }
