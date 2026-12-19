@@ -3,10 +3,13 @@
 Run from the project root with Node 24 (tested on Linux with Node 24.22.3 and npm 11.19.1).
 
 ```sh
-npm install
+npm ci
 npm test
 node app.js
 ```
+
+Use `npm ci` to install the pinned dependencies without rewriting the starter lockfile.
+The original `npm install` command also works.
 
 The server initializes SQLite before listening on port 3000. The default database is
 `./store.db`. Set `DB_PATH` or `PORT` to override these defaults. Tests start their own
@@ -73,6 +76,11 @@ Send a JSON object with `Content-Type: application/json`. Each successful POST r
 201 and the saved resource with its generated `id` and UTC `createdAt`. Extra input
 fields are ignored.
 
+- `POST /operators` requires a nonblank `lastName`. The optional `firstName` can
+  be omitted or null. Both names are trimmed and must be nonblank text when supplied
+  as strings.
+- `GET /operators/:operatorId` and the schedule route require a positive safe integer
+  ID. Malformed IDs return 400 and unknown operators return 404.
 - `POST /businesses` requires nonblank strings for `name`, `addressLine1`, `city`, `state`
   and `zip`. Supply `addressLine2` as nonblank text, null or omit it. ZIP stays text.
 - `POST /ops` requires positive integer `operatorId` and `businessId` references,
