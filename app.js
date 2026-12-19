@@ -1,13 +1,15 @@
 const express = require('express');
 const { once } = require('node:events');
 const { open, seed, close } = require('./db');
-const { operatorsRouter } = require('./routes');
+const { operatorsRouter, businessesRouter, opsRouter } = require('./routes');
 const { errors } = require('./routes/http');
 
 const app = express();
 app.get('/', (req, res) => res.send('Hello World!'));
 app.use(express.json());
 app.use('/operators', operatorsRouter);
+app.use('/businesses', businessesRouter);
+app.use('/ops', opsRouter);
 app.use(errors);
 
 async function start() {

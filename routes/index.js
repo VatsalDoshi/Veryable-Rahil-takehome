@@ -1,5 +1,5 @@
-const { operatorsRouter } = require( './operators' );
-
 module.exports = {
-    operatorsRouter
-}
+  ...require('./operators'),
+  ...require('./businesses'),
+  ...require('./ops')
+};
