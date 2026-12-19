@@ -11,8 +11,8 @@ operatorsRouter.get('/:operatorId', route(async (req, res) => {
 }));
 
 operatorsRouter.post('/', route(async (req, res) => {
-  const id = await createOperator(req.body);
-  res.status(201).json(await getOperator(id));
+  const operatorId = await createOperator(req.body);
+  res.status(201).json(await getOperator(operatorId));
 }));
 
 operatorsRouter.get('/:operatorId/schedules', route(async (req, res) => {

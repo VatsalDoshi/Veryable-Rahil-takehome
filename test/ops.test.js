@@ -24,9 +24,12 @@ test('invalid or orphaned jobs leave the schedule empty', async t => {
   const invalid = {
     pay: [null, -1, 10.999, '1', 1e16, undefined],
     title: [null, ' '], operatorId: ['1', 0, 1.2], businessId: [null, -1, 1e16],
-    startTime: ['2023-02-29 10:00:00', '2024-02-30 10:00:00', '2024-02-29 04:60:00', '2024-02-29T01:00:00'],
+    startTime: ['2024-02-29 04:60:00', '2024-02-29T01:00:00'],
     endTime: [job.startTime, '2024-02-29 07:00:00', '2024-02-29 24:00:00', '2024-03-01 00:01:00']
   };
+  for (const date of ['2023-02-29', '2024-02-30']) {
+    await request('/ops', { ...job, startTime: date + ' 08:00:00', endTime: date + ' 12:00:00' }, 400);
+  }
   for (const [key, values] of Object.entries(invalid)) {
     for (const value of values) await request('/ops', { ...job, [key]: value }, 400);
   }

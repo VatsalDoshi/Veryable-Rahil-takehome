@@ -9,10 +9,11 @@ function body(req) {
 }
 
 function text(value, field) {
-  if (typeof value !== 'string' || !value.trim()) {
+  const trimmed = typeof value === 'string' ? value.trim() : '';
+  if (!trimmed) {
     throw new RequestError(400, field + ' must be nonblank text');
   }
-  return value.trim();
+  return trimmed;
 }
 
 function id(value, field) {

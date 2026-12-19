@@ -8,7 +8,7 @@ const { createOp } = require('./ops.service');
 const opsRouter = express.Router();
 
 function cents(pay) {
-  // Convert decimal digits directly so 0.29 is accepted without rounding 10.999.
+  // Multiplying 0.29 by 100 yields 28.999999999999996 in JavaScript.
   const match = typeof pay === 'number' && /^(\d+)(?:\.(\d{1,2}))?$/.exec(String(pay));
   if (match) {
     const amount = Number(match[1] + (match[2] || '').padEnd(2, '0'));
