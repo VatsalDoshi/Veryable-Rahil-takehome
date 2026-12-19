@@ -1,3 +1,99 @@
+# Veryable operator schedules
+
+Run from the project root with Node 24 (tested on Linux with Node 24.22.3 and npm 11.19.1).
+
+```sh
+npm install
+npm test
+node app.js
+```
+
+The server initializes SQLite before listening on port 3000. The default database is
+`./store.db`. Set `DB_PATH` or `PORT` to override these defaults. Tests start their own
+servers on ephemeral ports with temporary databases.
+
+## Try it
+
+In another terminal, run this example in a POSIX shell. Each run creates a fresh operator
+and uses the returned IDs, so it also works with an existing database.
+
+```sh
+node --input-type=module <<'NODE'
+const base = 'http://localhost:3000';
+async function post(path, data) {
+  const r = await fetch(base + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+  if (r.status !== 201) throw Error(await r.text());
+  return r.json();
+}
+const operator = await post('/operators', {
+  firstName: 'Zak', lastName: 'Millar'
+});
+const business = await post('/businesses', {
+  name: 'Tesla', addressLine1: '123 Industrial Drive',
+  city: 'Dallas', state: 'TX', zip: '07501'
+});
+await post('/ops', {
+  operatorId: operator.id, businessId: business.id,
+  title: 'Replacing Tires', pay: 105.50,
+  startTime: '2026-12-21 10:00:00',
+  endTime: '2026-12-21 15:55:00'
+});
+const r = await fetch(base + '/operators/' + operator.id + '/schedules');
+if (r.status !== 200) throw Error(await r.text());
+console.log(JSON.stringify(await r.json(), null, 2));
+NODE
+```
+
+Expected response
+
+```json
+[
+  {
+    "businessName": "Tesla",
+    "opTitle": "Replacing Tires",
+    "pay": 105.5,
+    "startTime": "2026-12-21 10:00:00",
+    "endTime": "2026-12-21 15:55:00",
+    "addressLine1": "123 Industrial Drive",
+    "addressLine2": null,
+    "city": "Dallas",
+    "state": "TX",
+    "zip": "07501"
+  }
+]
+```
+
+## API decisions
+
+Send a JSON object with `Content-Type: application/json`. Each successful POST returns
+201 and the saved resource with its generated `id` and UTC `createdAt`. Extra input
+fields are ignored.
+
+- `POST /businesses` requires nonblank strings for `name`, `addressLine1`, `city`, `state`
+  and `zip`. Supply `addressLine2` as nonblank text, null or omit it. ZIP stays text.
+- `POST /ops` requires positive integer `operatorId` and `businessId` references,
+  a nonblank `title`, numeric `pay`, `startTime` and `endTime`. Pay is the total in
+  dollars, nonnegative with up to two decimal places, stored as integer cents.
+  Times use local worksite time in `YYYY-MM-DD HH:mm:ss`. This implementation interprets
+  one day as a single calendar date with the end strictly after the start. Overlaps are allowed.
+- `GET /operators/:operatorId/schedules` returns 200 and all past, active and future
+  assignments sorted by local start time and then job ID. An existing operator with
+  no jobs gets `[]`. Schedules join jobs with the current business name and single
+  worksite, so future address edits would affect history. The ID filters results.
+  This local exercise has no access controls.
+
+Errors use `{"error":"Operator not found"}`. Invalid data returns 400, unknown
+operators or businesses return 404, oversized bodies return 413, unsupported media
+types return 415 and unexpected failures return 500.
+
+The original assignment follows.
+
+---
+
 # Set Up
 
 ## Install Dependencies
